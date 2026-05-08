@@ -1,0 +1,12 @@
+"""Standalone entry point for PyInstaller."""
+
+import sys
+import os
+
+# Add src to path so 'meow' package is importable
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+
+from meow.main import main
+
+if __name__ == "__main__":
+    sys.exit(main())
