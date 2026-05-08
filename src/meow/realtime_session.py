@@ -54,16 +54,21 @@ class RealtimeSession:
         self._running = False
         self._thread: Optional[threading.Thread] = None
 
-    def start(self) -> None:
-        """Start dictation session."""
+    def start(self) -> bool:
+        """Start dictation session. Returns True on success."""
         if self._running:
-            return
+            return True
+
+        mic_ok = self._mic.start(callback=self._on_audio)
+        if not mic_ok:
+            logger.error("Cannot start session — microphone failed")
+            return False
 
         self._running = True
-        self._mic.start(callback=self._on_audio)
         self._thread = threading.Thread(target=self._process_loop, daemon=True)
         self._thread.start()
         logger.info("Realtime session started")
+        return True
 
     def stop(self) -> None:
         """Stop dictation session."""

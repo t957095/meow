@@ -60,22 +60,28 @@ class Microphone:
         else:
             self._queue.put(audio)
 
-    def start(self, callback: Optional[Callable[[np.ndarray], None]] = None) -> None:
-        """Start microphone stream."""
+    def start(self, callback: Optional[Callable[[np.ndarray], None]] = None) -> bool:
+        """Start microphone stream. Returns True on success."""
         if self._running:
-            return
+            return True
 
         self._callback = callback
-        self._stream = sd.RawInputStream(
-            samplerate=self.sample_rate,
-            blocksize=self.block_size,
-            channels=self.channels,
-            dtype=self.dtype,
-            callback=self._audio_callback,
-        )
-        self._stream.start()
-        self._running = True
-        logger.info("Microphone started")
+        try:
+            self._stream = sd.RawInputStream(
+                samplerate=self.sample_rate,
+                blocksize=self.block_size,
+                channels=self.channels,
+                dtype=self.dtype,
+                callback=self._audio_callback,
+            )
+            self._stream.start()
+            self._running = True
+            logger.info("Microphone started")
+            return True
+        except Exception as exc:
+            logger.error("Failed to start microphone: %s", exc)
+            self._stream = None
+            return False
 
     def stop(self) -> None:
         """Stop microphone stream."""
@@ -84,8 +90,11 @@ class Microphone:
 
         self._running = False
         if self._stream:
-            self._stream.stop()
-            self._stream.close()
+            try:
+                self._stream.stop()
+                self._stream.close()
+            except Exception as exc:
+                logger.warning("Error stopping microphone: %s", exc)
             self._stream = None
         logger.info("Microphone stopped")
 

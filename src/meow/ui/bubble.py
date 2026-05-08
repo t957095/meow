@@ -113,6 +113,10 @@ class BubbleWindow(QWidget):
                 f" border-radius: 6px; padding: 6px;"
             )
 
+    def set_error_text(self, text: str) -> None:
+        """Show a temporary error in the partial text area."""
+        self._set_partial.emit(f"⚠️ {text}")
+
     @property
     def mic_button(self) -> QPushButton:
         return self._mic_button

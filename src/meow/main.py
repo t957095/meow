@@ -6,7 +6,7 @@ import signal
 import sys
 from typing import Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from .app.config import Settings
@@ -88,6 +88,14 @@ class MeowApp:
         )
 
         self._connect_signals()
+        self._start_focus_tracker()
+
+    def _start_focus_tracker(self) -> None:
+        """Track the real target window so injection goes to the right app."""
+        if hasattr(self.text_injector, "update_target"):
+            timer = QTimer(self.app)
+            timer.timeout.connect(self.text_injector.update_target)
+            timer.start(200)
 
     def _create_tts_engine(self) -> Optional[BaseTTSEngine]:
         """Create TTS engine if model is available."""
@@ -126,9 +134,12 @@ class MeowApp:
             self.tray.set_recording(False)
             self.bubble.set_recording(False)
         else:
-            self.session.start()
-            self.tray.set_recording(True)
-            self.bubble.set_recording(True)
+            ok = self.session.start()
+            if ok:
+                self.tray.set_recording(True)
+                self.bubble.set_recording(True)
+            else:
+                self.bubble.set_error_text("Mic error — check log")
 
     def _toggle_bubble(self) -> None:
         if self.bubble.isVisible():
