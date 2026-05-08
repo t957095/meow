@@ -88,6 +88,7 @@ class RealtimeSession:
         is_speech = self._vad.is_speech(audio)
         phrase = self._buffer.add_audio(audio, is_speech)
         if phrase is not None:
+            logger.debug("Phrase finalized: %.2fs", len(phrase) / self.settings.sample_rate)
             # Offload to worker thread; never block the audio callback
             self._phrase_queue.put(phrase)
 
@@ -98,6 +99,7 @@ class RealtimeSession:
                 phrase = self._phrase_queue.get(timeout=0.1)
             except queue.Empty:
                 continue
+            logger.debug("Processing phrase: %.2fs", len(phrase) / self.settings.sample_rate)
             self._transcribe_and_inject(phrase)
 
     def _play_audio(self, audio: np.ndarray, sample_rate: int = 24000) -> None:

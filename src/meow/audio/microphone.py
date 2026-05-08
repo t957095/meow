@@ -53,6 +53,8 @@ class Microphone:
                 # __array_interface__ / buffer protocol
                 audio = np.array(indata, dtype=self.dtype).copy().flatten()
 
+        logger.debug("Audio callback: frames=%d dtype=%s", frames, audio.dtype)
+
         if self._callback:
             self._callback(audio)
         else:
